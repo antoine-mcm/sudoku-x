@@ -166,6 +166,8 @@ Statistics file (`stats.json`) stores per-puzzle data:
 
 - When no naked or hidden single is available, `Any Valid Hint` returns no hint.
 - Save files must be loaded using the exact filename that was saved.
+- Visible timer only updates on user input due to the use of input() within Python.
+  * This does not affect the timer itself, only the display of the timer.
 
 ## Citations
 
@@ -181,5 +183,5 @@ Statistics file (`stats.json`) stores per-puzzle data:
   * `Renderer`: console or GUI  
   * `Persistence`: save/load + records
 
-- sudoku-puzzles.net for valid puzzle generation. 
-  * https://sudoku-puzzles.net/sudoku-x-easy/
+- sudoku-puzzles.net for generation of valid puzzles to use in the game
+  * https://sudoku-puzzles.net/
