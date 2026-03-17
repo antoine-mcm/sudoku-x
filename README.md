@@ -2,6 +2,21 @@
 
 This is the completed assignment for CECS 455 Homework 1, Sudoku X.
 
+## Table of Contents
+
+- [Rules](#rules)
+- [Instructions](#instructions)
+  - [Running the Game](#running-the-game)
+  - [Running Test Cases](#running-test-cases)
+- [Commands (in-game)](#commands-in-game)
+- [Puzzle files](#puzzle-files)
+- [Included puzzles](#included-puzzles)
+- [Hint system](#hint-system)
+- [Legality feedback mode](#legality-feedback-mode)
+- [Save/load and records format](#saveload-and-records-format)
+- [Notes](#notes)
+- [Known issues](#known-issues)
+
 ## Rules
 
 - Standard Sudoku Rules:
