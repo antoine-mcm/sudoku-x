@@ -40,11 +40,11 @@ class TestPersistence(unittest.TestCase):
             elapsed_seconds=42,
             hints_used=1,
             hint_history=hint_history,
-            filename="hint_history_test.json",
+            filename="hint_history_test",
         )
 
         puzzle_name, loaded_board, elapsed_seconds, hints_used, loaded_history = persistence.load_game(
-            "hint_history_test.json"
+            "save_hint_history_test.json"
         )
 
         self.assertEqual(puzzle_name, "test_puzzle")

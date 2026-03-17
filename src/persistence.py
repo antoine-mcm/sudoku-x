@@ -51,6 +51,9 @@ class GameState:
 class Persistence:
     """Handle saving and loading game state."""
     
+    # Save file naming pattern (similar to puzzles)
+    SAVE_PREFIX = "save_"
+    
     def __init__(self, save_dir: str = "saves"):
         self.save_dir = save_dir
         os.makedirs(save_dir, exist_ok=True)  # create directory if it doesn't exist yet
@@ -66,16 +69,36 @@ class Persistence:
         Args:
             puzzle_name: Name of the puzzle
             board: SudokuBoard instance
-            filename: Optional custom filename (default: auto-generated)
+            filename: Custom save name (without prefix or extension).
+                      Auto-applies SAVE_PREFIX and .json extension.
+                      If None, auto-generates timestamp-based filename.
             
         Returns:
             Path to saved file
+            
+        Raises:
+            ValueError: If save name already exists
         """
         if filename is None:
+            # Auto-generate timestamp-based filename
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            filename = f"save_{puzzle_name}_{timestamp}.json"  # auto-generated timestamp filename
+            filename = f"{self.SAVE_PREFIX}{puzzle_name}_{timestamp}.json"
+        else:
+            # Normalize filename: strip .json extension and save_ prefix if present
+            # (they will be re-applied below)
+            if filename.endswith('.json'):
+                filename = filename[:-5]  # remove .json
+            if filename.startswith(self.SAVE_PREFIX):
+                filename = filename[len(self.SAVE_PREFIX):]  # remove save_ prefix
+            
+            # Now apply prefix and extension
+            filename = f"{self.SAVE_PREFIX}{filename}.json"
         
         filepath = os.path.join(self.save_dir, filename)
+        
+        # Check if save already exists
+        if os.path.exists(filepath):
+            raise ValueError(f"Save '{filename}' already exists. Choose a different name.")
         
         game_state = GameState(
             puzzle_name=puzzle_name,
@@ -146,6 +169,35 @@ class Persistence:
                     print(f"Error reading save file {filename}: {e}")
         
         return saved_games
+    
+    def get_available_saves(self) -> List[tuple]:
+        """
+        Get list of available saves similar to puzzle loading.
+        
+        Returns:
+            List of (filename, display_name) tuples where display_name
+            is formatted for user display (puzzle_name and timestamp).
+        """
+        saves = []
+        
+        if not os.path.exists(self.save_dir):
+            return saves
+        
+        for filename in sorted(os.listdir(self.save_dir)):
+            if filename.endswith('.json') and filename != 'stats.json' and filename.startswith(self.SAVE_PREFIX):
+                filepath = os.path.join(self.save_dir, filename)
+                try:
+                    with open(filepath, 'r') as f:
+                        data = json.load(f)
+                    game_state = GameState.from_dict(data)
+                    # Format display name: "puzzle_name (saved: YYYY-MM-DD HH:MM)"
+                    time_str = game_state.timestamp.replace('T', ' ')[:16]  # trim to date/time
+                    display_name = f"{game_state.puzzle_name} (saved: {time_str})"
+                    saves.append((filename, display_name))
+                except Exception as e:
+                    print(f"Error reading save file {filename}: {e}")
+        
+        return saves
     
     def delete_save(self, filename: str) -> bool:
         """Delete a saved game. Returns True if successful."""

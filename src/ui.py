@@ -76,15 +76,22 @@ class UI:
     def print_game_menu():
         """Print the in-game menu."""
         print("\nGame Commands:")
-        print("  set r c v    - Set cell at row r, column c to value v (1-9)")
-        print("  clear r c    - Clear cell at row r, column c")
-        print("  hint         - Choose a hint type, then show/apply/cancel")
-        print("  undo         - Undo last move")
-        print("  save filename - Save the game to a file")
-        print("  load filename - Load a game from a file")
-        print("  stats        - Show game stats")
-        print("  menu         - Return to main menu")
-        print("  quit         - Quit the game\n")
+        commands = [
+            ("set <row> <column> <value>", "Set cell at row r, column c to value v (1-9)"),
+            ("clear <row> <column>", "Clear cell at row r, column c"),
+            ("hint", "Choose a hint type, then show/apply/cancel"),
+            ("undo", "Undo last move"),
+            ("save <save name>", "Save the game to a file"),
+            ("load <exact filename>", "Load a game from a file"),
+            ("stats", "Show game stats"),
+            ("menu", "Return to main menu"),
+            ("quit", "Quit the game"),
+        ]
+
+        # Align command names so descriptions start at the same column.
+        for command, description in commands:
+            print(f"  {command:<26} - {description}")
+        print()
     
     @staticmethod
     def print_how_to_play():
@@ -185,7 +192,17 @@ Press ENTER to continue...
         for i, game in enumerate(saved_games, 1):
             time_str = game['timestamp'].replace('T', ' ')[:16]  # trim seconds from ISO timestamp
             print(f"{i}. {game['puzzle_name']} (saved: {time_str})")
+            print(f"   File: {game['filename']}")
         print(f"{len(saved_games) + 1}. Back to Menu\n")
+    
+    @staticmethod
+    def print_available_saves(saves):
+        """Print list of available saves for selection (similar to puzzle selection)."""
+        print("\nSelect a save to load:\n")
+        for i, (filename, display_name) in enumerate(saves, 1):
+            print(f"{i}. {display_name}")
+            print(f"   File: {filename}")
+        print(f"{len(saves) + 1}. Back\n")
     
     @staticmethod
     def print_error(message: str):

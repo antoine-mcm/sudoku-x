@@ -79,17 +79,24 @@ There are 32 test cases.
 
 ## Controls
 
-- `set r c v` (example: `set 1 1 5`)
-- `clear r c` (example: `clear 1 1`)
-- `hint` (choose `Naked Single`, `Hidden Single`, `Any Valid Hint`, or view hint history)
-- `undo`
-- `save filename` (example: `save my_run.json`)
-- `load filename` (example: `load my_run.json`)
-- `stats`
-- `menu`
-- `quit`
+- `set r c v` - Set cell at row r, column c to value v (e.g., `set 1 1 5`)
+- `clear r c` - Clear cell at row r, column c (e.g., `clear 1 1`)
+- `hint` - Open hint menu to select hint type or view history
+- `undo` - Undo the last move
+- `save` - Prompt for save name, then save game with auto-generated filename or custom name
+- `save name` - Save game with custom name (e.g., `save my_run` → saves as `save_my_run.json`)
+- `load` - Show list of available saves to load from
+- `load filename` - Load a specific save file (e.g., `load save_my_run.json`)
+- `stats` - Show game statistics and completion records
+- `menu` - Return to main menu
+- `quit` - Exit the game
 
 Rows and columns use 1 as initial/base index (not 0).
+
+**Note on save/load naming:** 
+- All save files are automatically prefixed with `save_` and saved with `.json` extension
+- When using `save name`, omit the prefix and extension (they're added automatically)
+- Duplicate save names are not allowed (choose a different name if a save already exists)
 
 ## File format for puzzles
 
@@ -138,16 +145,38 @@ This project uses **strict mode**:
 - completion requires full Sudoku X validity
 
 ## Save/load and records format
-Save files are written to the `/saves/` directory/folder.
 
-Save files are JSON and include:
+### Save Files
+Save files are written to the `/saves/` directory/folder and automatically named with format:
+- Prefix: `save_` (automatically applied)
+- Format: `save_<name>.json`
+- Examples: `save_mysave.json`, `save_quick_run.json`, `save_puzzle1_attempt2.json`
 
-- `puzzle_name`
-- `board_state`
-- `fixed_cells`
-- `elapsed_seconds`
-- `hints_used`
-- `hint_history`
+### Loading Saves
+
+The `load` command presents two options:
+
+1. **Loading by list** 
+   - In main menu: Type: `2` for "Load saved game"
+   - In-game: Type: `load`
+   - Shows menu of all available saves with puzzle name and timestamp
+   - Select by number
+   - Works from both main menu and mid-game.
+
+2. **Loading by direct file**
+   - In-game: Type: `load <filename>` (e.g., `load save_mysave.json`)
+   - Load specific save by full filename
+   - Only works mid-game.
+
+### Save File Contents
+Save files are JSON format and include:
+
+- `puzzle_name` - Name of the puzzle that was being played
+- `board_state` - Current grid state (2D array of values 1-9, 0 for empty)
+- `fixed_cells` - Which cells are fixed/given (cannot be cleared)
+- `elapsed_seconds` - Time spent playing
+- `hints_used` - Number of hints used
+- `hint_history` - List of all hints shown (type, position, explanation)
 - `timestamp`
 
 Statistics file (`stats.json`) stores per-puzzle data:

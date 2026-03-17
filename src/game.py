@@ -34,6 +34,10 @@ class Game:
         self.start_time = None
         self.hints_used = 0
         self.hint_history = []
+        
+        # Message persistence
+        self.last_message = None
+        self.last_message_type = None  # 'error' or 'success'
     
     def run(self):
         """Main game loop."""
@@ -78,14 +82,14 @@ class Game:
             elif choice == '5':
                 self.state = GameState.QUIT
             else:
-                UI.print_error("Invalid choice. Please try again.")
+                self._show_error("Invalid choice. Please try again.")
     
     def _puzzle_selection(self):
         """Handle puzzle selection."""
         puzzles = PuzzleLoader.get_available_puzzles(self.puzzle_dir)
         
         if not puzzles:
-            UI.print_error("No puzzles found!")
+            self._show_error("No puzzles found!")
             self.state = GameState.MAIN_MENU
             return
         
@@ -112,18 +116,18 @@ class Game:
                         self.hint_history = []
                         self.state = GameState.PLAYING
                     except ValueError as e:
-                        UI.print_error(f"Failed to load puzzle: {e}")
+                        self._show_error(f"Failed to load puzzle: {e}")
                 else:
-                    UI.print_error("Invalid choice!")
+                    self._show_error("Invalid choice!")
             except ValueError:
-                UI.print_error("Please enter a number!")
+                self._show_error("Please enter a number!")
     
     def _load_game_menu(self):
         """Handle loading a saved game."""
         saved_games = self.persistence.get_saved_games()
         
         if not saved_games:
-            UI.print_error("No saved games found!")
+            self._show_error("No saved games found!")
             return
         
         while True:
@@ -152,11 +156,37 @@ class Game:
                         self.state = GameState.PLAYING
                         return
                     except Exception as e:
-                        UI.print_error(f"Failed to load game: {e}")
+                        self._show_error(f"Failed to load game: {e}")
                 else:
-                    UI.print_error("Invalid choice!")
+                    self._show_error("Invalid choice!")
             except ValueError:
-                UI.print_error("Please enter a number!")
+                self._show_error("Please enter a number!")
+    
+    def _show_error(self, message: str):
+        """Display error message and persist it for next turn."""
+        print(f"\nError: {message}\n")
+        self.last_message = message
+        self.last_message_type = 'error'
+    
+    def _show_success(self, message: str):
+        """Display success message and persist it for next turn."""
+        print(f"\nOK: {message}\n")
+        self.last_message = message
+        self.last_message_type = 'success'
+    
+    def _clear_message(self):
+        """Clear the last message."""
+        self.last_message = None
+        self.last_message_type = None
+    
+    def _print_persistent_message(self):
+        """Display the last message if it exists, then clear it."""
+        if self.last_message:
+            if self.last_message_type == 'error':
+                print(f"\nError: {self.last_message}\n")
+            elif self.last_message_type == 'success':
+                print(f"\nOK: {self.last_message}\n")
+            self._clear_message()
     
     def _play_game(self):
         """Main game playing loop."""
@@ -164,6 +194,9 @@ class Game:
             UI.clear_screen()
             UI.print_header(f"Playing: {self.current_puzzle_name}")
             UI.print_board(self.board)
+            
+            # Display any message from the previous command
+            self._print_persistent_message()
             
             # Calculate elapsed time
             elapsed = int(time.time() - self.start_time)
@@ -184,11 +217,14 @@ class Game:
                 break
             elif command == 'menu':
                 self.state = GameState.PAUSED
+            elif command == 'save':
+                self._handle_save_command()
+            elif command == 'load':
+                self._handle_load_command()
             elif command.startswith('save '):
+                # Support direct save with: save <name>
                 parts = command.split(maxsplit=1)
-                if len(parts) != 2 or not parts[1].strip():
-                    UI.print_error("Format: save filename")
-                    continue
+                save_name = parts[1].strip()
                 try:
                     elapsed_now = int(time.time() - self.start_time)
                     self.persistence.save_game(
@@ -197,16 +233,15 @@ class Game:
                         elapsed_seconds=elapsed_now,
                         hints_used=self.hints_used,
                         hint_history=self.hint_history,
-                        filename=parts[1].strip(),
+                        filename=save_name,
                     )
-                    UI.print_success("Game saved successfully!")
+                    self._show_success(f"Game saved as '{save_name}'!")
                 except Exception as e:
-                    UI.print_error(f"Failed to save: {e}")
+                    self._show_error(f"Failed to save: {e}")
             elif command.startswith('load '):
+                # Support direct load with: load <filename>
                 parts = command.split(maxsplit=1)
-                if len(parts) != 2 or not parts[1].strip():
-                    UI.print_error("Format: load filename")
-                    continue
+                filename = parts[1].strip()
                 try:
                     (
                         self.current_puzzle_name,
@@ -214,11 +249,11 @@ class Game:
                         elapsed_seconds,
                         self.hints_used,
                         self.hint_history,
-                    ) = self.persistence.load_game(parts[1].strip())
+                    ) = self.persistence.load_game(filename)
                     self.start_time = time.time() - elapsed_seconds  # offset so elapsed resumes from saved value
-                    UI.print_success("Game loaded successfully!")
+                    self._show_success("Game loaded successfully!")
                 except Exception as e:
-                    UI.print_error(f"Failed to load: {e}")
+                    self._show_error(f"Failed to load: {e}")
             elif command == 'stats':
                 stats = self.persistence.load_stats()
                 UI.print_statistics(stats)
@@ -226,15 +261,79 @@ class Game:
                 self._handle_hint_command()
             elif command == 'undo':
                 if self.board.undo():
-                    UI.print_success("Move undone!")
+                    self._show_success("Move undone!")
                 else:
-                    UI.print_error("No moves to undo!")
+                    self._show_error("No moves to undo!")
             elif command.startswith('set '):
                 self._handle_set_command(command)
             elif command.startswith('clear '):
                 self._handle_clear_command(command)
             else:
-                UI.print_error("Unknown command. Type 'menu' for help.")
+                self._show_error("Unknown command. Type 'menu' for help.")
+
+    def _handle_save_command(self):
+        """Handle save command - prompt for save name."""
+        print("\nEnter a save name (will be auto-prefixed and saved as .json):")
+        save_name = UI.get_input("Save name: ").strip()
+        
+        if not save_name:
+            self._show_error("Save name cannot be empty.")
+            return
+        
+        try:
+            elapsed_now = int(time.time() - self.start_time)
+            self.persistence.save_game(
+                self.current_puzzle_name,
+                self.board,
+                elapsed_seconds=elapsed_now,
+                hints_used=self.hints_used,
+                hint_history=self.hint_history,
+                filename=save_name,
+            )
+            self._show_success(f"Game saved as '{save_name}'!")
+        except Exception as e:
+            self._show_error(f"Failed to save: {e}")
+    
+    def _handle_load_command(self):
+        """Handle load command - show list of available saves."""
+        saves = self.persistence.get_available_saves()
+        
+        if not saves:
+            self._show_error("No saved games found!")
+            return
+        
+        while True:
+            UI.clear_screen()
+            UI.print_header("LOAD SAVED GAME")
+            UI.print_available_saves(saves)
+            
+            choice = UI.get_input()
+            
+            try:
+                choice_num = int(choice)
+                
+                if choice_num == len(saves) + 1:
+                    # Back option selected
+                    break
+                elif 1 <= choice_num <= len(saves):
+                    filename, _ = saves[choice_num - 1]
+                    try:
+                        (
+                            self.current_puzzle_name,
+                            self.board,
+                            elapsed_seconds,
+                            self.hints_used,
+                            self.hint_history,
+                        ) = self.persistence.load_game(filename)
+                        self.start_time = time.time() - elapsed_seconds
+                        self._show_success("Game loaded successfully!")
+                        return
+                    except Exception as e:
+                        self._show_error(f"Failed to load game: {e}")
+                else:
+                    self._show_error("Invalid choice!")
+            except ValueError:
+                self._show_error("Please enter a number!")
 
     def _handle_hint_command(self):
         """Handle hint flow with type selection and show/apply options."""
@@ -262,19 +361,21 @@ class Game:
 
         hint_type = hint_type_map.get(hint_choice)
         if hint_type is None:
-            UI.print_error("Invalid hint selection.")
+            self._show_error("Invalid hint selection.")
             UI.wait_for_enter()
             return
 
         hint = HintSystem.get_hint(self.board, hint_type)
         if not hint:
             hint_name = HintSystem.HINT_TYPES[hint_type]
-            UI.print_error(f"No {hint_name.lower()} is available on this board.")
+            self._show_error(f"No {hint_name.lower()} is available on this board.")
             UI.wait_for_enter()
             return
 
+        # Hint was successfully found - increment counter and record it
         row, col, value, explanation = hint
         hint_label = HintSystem.HINT_TYPES[hint_type]
+        self.hints_used += 1
         self.hint_history.append({
             'type': hint_label,
             'row': row,
@@ -283,21 +384,17 @@ class Game:
             'explanation': explanation,
         })
         UI.print_hint(row, col, value, explanation)
-        self.hints_used += 1
 
-        print("Hint options:")
-        print("  1. Show only")
+        print("What would you like to do?")
+        print("  1. View hint only and return")
         print("  2. Apply this hint")
-        print("  3. Cancel")
-        hint_action = UI.get_input("Select option [1-3]: ")
+        hint_action = UI.get_input("Select option [1-2]: ")
 
         if hint_action == '2':
             if self.board.set_value(row, col, value):
-                UI.print_success(f"Applied hint: set ({row}, {col}) to {value}")
+                self._show_success(f"Applied hint: set ({row}, {col}) to {value}")
             else:
-                UI.print_error("Could not apply hint on current board state.")
-        elif hint_action == '3':
-            UI.print_success("Hint canceled.")
+                self._show_error("Could not apply hint on current board state.")
 
         UI.wait_for_enter()
     
@@ -309,7 +406,7 @@ class Game:
 
         parts = command.split()
         if len(parts) != 4:
-            UI.print_error("Format: set r c v (e.g., set 1 1 5)")
+            self._show_error("Format: set r c v (e.g., set 1 1 5)")
             return
         
         try:
@@ -318,21 +415,21 @@ class Game:
             value = int(parts[3])
             
             if not (1 <= row <= 9 and 1 <= col <= 9 and 1 <= value <= 9):
-                UI.print_error("Row, column, and value must be between 1 and 9")
+                self._show_error("Row, column, and value must be between 1 and 9")
                 return
             
             if self.board.set_value(row, col, value):
-                UI.print_success(f"Set ({row}, {col}) to {value}")
+                self._show_success(f"Set ({row}, {col}) to {value}")
             else:
-                UI.print_error(f"Cannot set ({row}, {col}) to {value}. Invalid move or fixed cell.")
+                self._show_error(f"Cannot set ({row}, {col}) to {value}. Invalid move or fixed cell.")
         except ValueError:
-            UI.print_error("Invalid input. Use: set r c v (all numbers)")
+            self._show_error("Invalid input. Use: set r c v (all numbers)")
     
     def _handle_clear_command(self, command: str):
         """Handle 'clear r c' command."""
         parts = command.split()
         if len(parts) != 3:
-            UI.print_error("Format: clear r c (e.g., clear 1 1)")
+            self._show_error("Format: clear r c (e.g., clear 1 1)")
             return
         
         try:
@@ -340,15 +437,15 @@ class Game:
             col = int(parts[2])
             
             if not (1 <= row <= 9 and 1 <= col <= 9):
-                UI.print_error("Row and column must be between 1 and 9")
+                self._show_error("Row and column must be between 1 and 9")
                 return
             
             if self.board.clear_cell(row, col):
-                UI.print_success(f"Cleared ({row}, {col})")
+                self._show_success(f"Cleared ({row}, {col})")
             else:
-                UI.print_error(f"Cannot clear ({row}, {col}). Fixed cell or already empty.")
+                self._show_error(f"Cannot clear ({row}, {col}). Fixed cell or already empty.")
         except ValueError:
-            UI.print_error("Invalid input. Use: clear r c (both numbers)")
+            self._show_error("Invalid input. Use: clear r c (both numbers)")
     
     def _paused_menu(self):
         """Handle paused state."""
@@ -364,6 +461,10 @@ class Game:
             if choice == '1':
                 self.state = GameState.PLAYING
             elif choice == '2':
+                # Prompt for save name (auto-generates if omitted)
+                print("\nEnter a save name (leave blank to auto-generate with timestamp):")
+                save_name = input("Save name: ").strip()
+                
                 try:
                     elapsed_now = int(time.time() - self.start_time)
                     self.persistence.save_game(
@@ -372,14 +473,15 @@ class Game:
                         elapsed_seconds=elapsed_now,
                         hints_used=self.hints_used,
                         hint_history=self.hint_history,
+                        filename=save_name if save_name else None,
                     )
-                    UI.print_success("Game saved successfully!")
+                    self._show_success("Game saved successfully!")
                 except Exception as e:
-                    UI.print_error(f"Failed to save: {e}")
+                    self._show_error(f"Failed to save: {e}")
             elif choice == '3':
                 self.state = GameState.MAIN_MENU
             else:
-                UI.print_error("Invalid choice!")
+                self._show_error("Invalid choice!")
     
     def _show_completion(self):
         """Show completion screen and update stats."""
