@@ -1,13 +1,15 @@
 # Sudoku X (CLI, Python)
+
 This is the completed assignment for CECS 455 Homework 1, Sudoku X.
 
 ## Rules
+
 - Standard Sudoku Rules:
-	- each row has 1-9 exactly once
-	- each column has 1-9 exactly once
-	- each 3x3 box has 1-9 exactly once
+- each row has 1-9 exactly once
+  - each column has 1-9 exactly once
+  - each 3x3 box has 1-9 exactly once
 - Additional Sudoku X Rule:
-	- both main diagonals also must contain 1-9 exactly once
+  - both main diagonals also must contain 1-9 exactly once
 
 ## Instructions 
 
@@ -35,7 +37,13 @@ From the `game` folder/directory:
 python main.py
 ```
 
-※ If `gradingboard.txt` exists in the root directory or the `/game/` directory , it is auto-loaded at startup.
+#### Loading the Grading Board (`gradingboard.txt`)
+
+※ `gradingboard.txt` is auto-loaded at startup if it exists in one of these locations:
+
+- root directory (where `play.py` is)
+- game directory (`/game/`, where `main.py` is)
+- puzzles directory (`/puzzles/`)
 
 ### Running Test Cases
 
@@ -66,6 +74,7 @@ Rows and columns use 1 as initial/base index (not 0).
 Puzzles are stored in the `/puzzles/` directory/folder.
 
 Format:
+
 - exactly 9 lines
 - each line has exactly 9 characters
 - `1-9` means fixed value
@@ -83,15 +92,18 @@ Format:
 ## Hint system
 
 Implemented hint types:
+
 - Naked Single
 - Hidden Single
 
 Hint selection:
+
 - The `hint` command opens a menu where you can select between either a `Naked Single` or `Hidden Single` hint.
 - If you choose `Any Valid Hint`, the game checks naked single first, then hidden single.
 - The same menu also lets you review previously shown hints without spending a new hint.
 
 How correctness is guaranteed:
+
 - Naked/Hidden single hints come from candidate checks against row, column, box, and diagonal constraints.
 - If no naked/hidden single is available, no hint is returned for that request.
 - Hints never use random suggestions.
@@ -99,6 +111,7 @@ How correctness is guaranteed:
 ## Legality feedback mode
 
 This project uses **strict mode**:
+
 - illegal moves are rejected immediately
 - completion requires full Sudoku X validity
 
@@ -106,6 +119,7 @@ This project uses **strict mode**:
 Save files are written to the `/saves/` directory/folder.
 
 Save files are JSON and include:
+
 - `puzzle_name`
 - `board_state`
 - `fixed_cells`
@@ -115,10 +129,10 @@ Save files are JSON and include:
 - `timestamp`
 
 Statistics file (`stats.json`) stores per-puzzle data:
+
 - `completed`
 - `best_time`
 - `total_hints`
-
 
 ## Notes
 
