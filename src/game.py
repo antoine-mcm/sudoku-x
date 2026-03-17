@@ -3,11 +3,11 @@
 import os
 import time
 from enum import Enum
-from game.sudoku import SudokuBoard
-from game.loader import PuzzleLoader
-from game.ui import UI
-from game.hints import HintSystem
-from game.persistence import Persistence
+from src.sudoku import SudokuBoard
+from src.loader import PuzzleLoader
+from src.ui import UI
+from src.hints import HintSystem
+from src.persistence import Persistence
 
 
 class GameState(Enum):

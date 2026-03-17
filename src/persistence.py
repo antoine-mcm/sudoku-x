@@ -4,7 +4,7 @@ import json
 import os
 from datetime import datetime
 from typing import Optional, Dict, List
-from game.sudoku import SudokuBoard
+from src.sudoku import SudokuBoard
 
 
 class GameState:

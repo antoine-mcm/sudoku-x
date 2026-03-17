@@ -1,7 +1,7 @@
 """Hint system for Sudoku X."""
 
 from typing import List, Optional, Tuple
-from game.sudoku import SudokuBoard
+from src.sudoku import SudokuBoard
 
 
 class HintSystem:

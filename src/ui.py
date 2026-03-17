@@ -1,7 +1,7 @@
 """CLI User Interface for Sudoku X."""
 
 import os
-from game.sudoku import SudokuBoard
+from src.sudoku import SudokuBoard
 
 
 class UI:

@@ -4,15 +4,15 @@ import os
 import sys
 import time
 
-# Ensure the parent directory (root directory) is on sys.path so 'game' is importable
+# Ensure the parent directory (root directory) is on sys.path so 'src' is importable
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from game.game import Game, GameState
-from game.loader import PuzzleLoader
+from src.game import Game, GameState
+from src.loader import PuzzleLoader
 
 
 def main():
-    # Get the root directory (parent of game/)
+    # Get the root directory (parent of src/)
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     
     # Set up paths
@@ -29,7 +29,7 @@ def main():
 
     # Grading requirement: auto-load gradingboard.txt when present.
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    # check game/, root directory, and puzzles/ for gradingboard.txt
+    # check src/, root directory, and puzzles/ for gradingboard.txt
     gradingboard_candidates = [
         os.path.join(script_dir, "gradingboard.txt"),
         os.path.join(base_dir, "gradingboard.txt"),

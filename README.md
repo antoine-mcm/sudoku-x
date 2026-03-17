@@ -4,29 +4,30 @@ This is the completed assignment for CECS 455 Homework 1, Sudoku X.
 
 ## Table of Contents
 
-- [Rules](#rules)
-- [Instructions](#instructions)
-  - [Running the Game](#running-the-game)
-  - [Running Test Cases](#running-test-cases)
-- [Commands (in-game)](#commands-in-game)
-- [Puzzle files](#puzzle-files)
+- [Sudoku X rules summary](#sudoku-x-rules-summary)
+- [How to run](#how-to-run)
+  - [Running the game](#running-the-game)
+  - [Running test cases](#running-test-cases)
+- [Controls](#controls)
+- [File format for puzzles](#file-format-for-puzzles)
 - [Included puzzles](#included-puzzles)
 - [Hint system](#hint-system)
 - [Legality feedback mode](#legality-feedback-mode)
 - [Save/load and records format](#saveload-and-records-format)
 - [Notes](#notes)
 - [Known issues](#known-issues)
+- [Citations](#citations)
 
-## Rules
+## Sudoku X rules summary
 
-- Standard Sudoku Rules:
-- each row has 1-9 exactly once
+- Standard Sudoku rules:
+  - each row has 1-9 exactly once
   - each column has 1-9 exactly once
   - each 3x3 box has 1-9 exactly once
 - Additional Sudoku X Rule:
   - both main diagonals also must contain 1-9 exactly once
 
-## Instructions 
+## How to run
 
 ### Running the Game
 
@@ -43,10 +44,10 @@ python play.py
 From the root folder/directory:
 
 ```bash
-python game/main.py
+python src/main.py
 ```
 
-From the `game` folder/directory:
+From the `src` folder/directory:
 
 ```bash
 python main.py
@@ -57,7 +58,7 @@ python main.py
 ※ `gradingboard.txt` is auto-loaded at startup if it exists in one of these locations:
 
 - root directory (where `play.py` is)
-- game directory (`/game/`, where `main.py` is)
+- src directory (`/src/`, where `main.py` is)
 - puzzles directory (`/puzzles/`)
 
 ### Running Test Cases
@@ -65,12 +66,18 @@ python main.py
 From the root folder:
 
 ```bash
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+Or use the test runner within root folder:
+
+```bash
 python -m unittest test -v
 ```
 
-There are 27 test cases.
+There are 32 test cases.
 
-## Commands (in-game)
+## Controls
 
 - `set r c v` (example: `set 1 1 5`)
 - `clear r c` (example: `clear 1 1`)
@@ -84,7 +91,7 @@ There are 27 test cases.
 
 Rows and columns use 1 as initial/base index (not 0).
 
-## Puzzle files
+## File format for puzzles
 
 Puzzles are stored in the `/puzzles/` directory/folder.
 
@@ -159,3 +166,20 @@ Statistics file (`stats.json`) stores per-puzzle data:
 
 - When no naked or hidden single is available, `Any Valid Hint` returns no hint.
 - Save files must be loaded using the exact filename that was saved.
+
+## Citations
+
+- Structure based on suggestions from assignment where:
+  * `Grid`: stores fixed + current values, provides getters/setters  
+  * `Rules`: functions that check legality and compute candidates  
+  * `Units`: precomputed lists of cell coordinates for rows/cols/boxes/diagonals  
+  * `HintEngine`:  
+    * `compute_candidates(grid) -> map[cell] = set(digits)` 
+    * `find_naked_single(...) ` 
+    * `find_hidden_single(...) ` 
+  * `Game`: state machine + orchestration  
+  * `Renderer`: console or GUI  
+  * `Persistence`: save/load + records
+
+- sudoku-puzzles.net for valid puzzle generation. 
+  * https://sudoku-puzzles.net/sudoku-x-easy/

@@ -2,7 +2,7 @@
 
 import os
 from typing import List, Tuple
-from game.sudoku import SudokuBoard
+from src.sudoku import SudokuBoard
 
 
 class PuzzleLoader:

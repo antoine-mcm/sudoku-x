@@ -12,13 +12,13 @@ def main():
     
     try:
         # Try to run the game
-        subprocess.run([sys.executable, "game/main.py"], check=False)
+        subprocess.run([sys.executable, "src/main.py"], check=False)
     except Exception as e:
         print(f"Error running game: {e}")
         print("\nTroubleshooting:")
         print("1. Make sure you're in the 'main' directory")
         print("2. Make sure Python 3.6+ is installed")
-        print("3. Try running: python game/main.py")
+        print("3. Try running: python src/main.py")
 
 
 if __name__ == "__main__":
